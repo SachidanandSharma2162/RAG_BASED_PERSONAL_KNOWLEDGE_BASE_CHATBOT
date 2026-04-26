@@ -5,7 +5,7 @@ import torch
 from pathlib import Path
 from typing import List, Tuple, Optional
 
-from langchain.schema import Document
+from langchain_core.documents import Document
 from langchain_community.vectorstores import FAISS
 from langchain_community.embeddings import HuggingFaceEmbeddings
 from transformers import pipeline, AutoTokenizer, AutoModelForSeq2SeqLM
@@ -43,30 +43,33 @@ def get_embeddings() -> HuggingFaceEmbeddings:
 
 
 def get_llm_pipeline():
-    """Load HuggingFace text-generation or seq2seq pipeline (cached)."""
+    """Load HuggingFace T5 model directly (no pipeline task string needed)."""
     global _llm_pipeline
     if _llm_pipeline is None:
         print(f"🔄 Loading LLM: {LLM_MODEL}")
-        device = 0 if torch.cuda.is_available() else -1
+        from transformers import T5ForConditionalGeneration, T5Tokenizer
 
-        # Detect model type
-        if "t5" in LLM_MODEL.lower() or "bart" in LLM_MODEL.lower():
-            task = "text2text-generation"
-        else:
-            task = "text-generation"
+        tokenizer = T5Tokenizer.from_pretrained(LLM_MODEL)
+        model = T5ForConditionalGeneration.from_pretrained(LLM_MODEL)
+        model.eval()
 
-        tokenizer = AutoTokenizer.from_pretrained(LLM_MODEL)
-        _llm_pipeline = pipeline(
-            task=task,
-            model=LLM_MODEL,
-            tokenizer=tokenizer,
-            device=device,
-            max_new_tokens=MAX_NEW_TOKENS,
-            do_sample=False,
-        )
+        def t5_generate(prompt):
+            inputs = tokenizer(
+                prompt,
+                return_tensors="pt",
+                truncation=True,
+                max_length=512,
+            )
+            outputs = model.generate(
+                **inputs,
+                max_new_tokens=MAX_NEW_TOKENS,
+                do_sample=False,
+            )
+            return tokenizer.decode(outputs[0], skip_special_tokens=True)
+
+        _llm_pipeline = t5_generate
         print("✅ LLM loaded.")
     return _llm_pipeline
-
 
 # ─────────────────────────────────────────────────────────────────────────────
 # Vector Store Management

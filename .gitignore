@@ -1,0 +1,20 @@
+# Environments
+venv/
+env/
+
+# Secrets and Configuration
+.env
+venv
+# Python Cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Project Specific Data
+faiss_index/
+uploaded_docs/
+
+# OS generated files (optional but recommended)
+.DS_Store
+Thumbs.db
