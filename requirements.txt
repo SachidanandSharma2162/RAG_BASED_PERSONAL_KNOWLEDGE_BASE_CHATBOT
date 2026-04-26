@@ -1,0 +1,23 @@
+# ─── Core RAG Stack ───────────────────────────────────────────────
+langchain
+langchain-community
+faiss-cpu                 # swap to faiss-gpu if you have CUDA
+
+# ─── HuggingFace ──────────────────────────────────────────────────
+transformers
+sentence-transformers
+torch                     # for GPU: pip install torch --index-url https://download.pytorch.org/whl/cu118
+huggingface-hub
+tokenizers
+accelerate                # speeds up model loading
+
+# ─── Document Parsers ─────────────────────────────────────────────
+pymupdf                   # PDF parsing (imported as fitz)
+
+# ─── UI ───────────────────────────────────────────────────────────
+streamlit
+
+# ─── Utilities ────────────────────────────────────────────────────
+numpy
+tqdm
+python-dotenv
